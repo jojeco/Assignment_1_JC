@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_TEMPLATE_ID,
   TEMPLATES,
+  TOKEN_FIELDS,
   getTemplate,
   fillTemplate,
   renderSentence,
@@ -35,7 +36,7 @@ test("every template has a unique id, non-empty title, and all three tokens", ()
       );
     }
   }
-  assert.ok(TEMPLATES.length >= 6 && TEMPLATES.length <= 8, "expected 6-8 templates");
+  assert.ok(TEMPLATES.length >= 6 && TEMPLATES.length <= 12, "expected 6-12 templates");
 });
 
 test("default template renders byte-identical to the original hard-coded sentence", () => {
@@ -160,8 +161,48 @@ test("nextTemplateId with values lacking a noun never lands on a noun template",
 });
 
 test("nextTemplateId with a filled-in noun matches the plain no-values cycle for every id", () => {
-  const valuesWithNoun = { ...SAMPLE_VALUES, noun: "frog" };
+  const valuesWithNoun = { ...SAMPLE_VALUES, noun: "frog", place: "the gym" };
   for (const start of TEMPLATES) {
     assert.equal(nextTemplateId(start.id, valuesWithNoun), nextTemplateId(start.id));
+  }
+});
+
+test("requiredFields: field-trip needs no noun, detention-detour needs all 5 fields", () => {
+  assert.deepEqual(requiredFields("field-trip"), ["person", "adjective", "event", "place"]);
+  assert.deepEqual(requiredFields("detention-detour"), TOKEN_FIELDS);
+});
+
+test("fillTemplate puts a place value in a place-field segment, and placeholders it when missing", () => {
+  const withPlace = fillTemplate("field-trip", { ...SAMPLE_VALUES, place: "the zoo" });
+  assert.ok(withPlace.some((s) => s.field === "place" && s.text === "the zoo"));
+
+  const withoutPlace = fillTemplate("field-trip", SAMPLE_VALUES);
+  assert.ok(withoutPlace.some((s) => s.field === "place" && s.text === "__________"));
+});
+
+test("nextTemplateId with values lacking a place never lands on a place template", () => {
+  const valuesWithoutPlace = { ...SAMPLE_VALUES };
+  for (const start of TEMPLATES) {
+    const result = nextTemplateId(start.id, valuesWithoutPlace);
+    assert.ok(!requiredFields(result).includes("place"), `landed on place template from ${start.id}`);
+  }
+});
+
+test("nextTemplateId with a noun but no place can land on a noun-only template but never a place template", () => {
+  const valuesWithNounOnly = { ...SAMPLE_VALUES, noun: "frog" };
+  const results = TEMPLATES.map((start) => nextTemplateId(start.id, valuesWithNounOnly));
+  for (const result of results) {
+    assert.ok(!requiredFields(result).includes("place"), `landed on place template: ${result}`);
+  }
+  assert.ok(
+    results.some((result) => requiredFields(result).includes("noun")),
+    "expected at least one result to land on a noun-only template"
+  );
+});
+
+test("nextTemplateId with all 5 values filled matches the plain no-values cycle for every id", () => {
+  const allValues = { ...SAMPLE_VALUES, noun: "frog", place: "the gym" };
+  for (const start of TEMPLATES) {
+    assert.equal(nextTemplateId(start.id, allValues), nextTemplateId(start.id));
   }
 });

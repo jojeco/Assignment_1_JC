@@ -20,6 +20,7 @@ export default function Page() {
   const adjective = firstParam(params.adjective);
   const event = firstParam(params.event);
   const noun = firstParam(params.noun);
+  const place = firstParam(params.place);
 
   const [templateId, setTemplateId] = useState(() => getTemplate(firstParam(params.template)).id);
   const [signature, setSignature] = useState(null);
@@ -43,14 +44,14 @@ export default function Page() {
   const year = currentDate.getFullYear(); // Year
 
   const storyTitle = getTemplate(templateId).title;
-  const sentenceSegments = fillTemplate(templateId, { person, adjective, event, noun });
+  const sentenceSegments = fillTemplate(templateId, { person, adjective, event, noun, place });
 
   const handleNewStory = () => {
     // Only swaps templateId; signature/signedAt state is untouched above,
     // so re-rolling the story never clears an already-captured signature.
     // Passing the current values keeps "New story" off any story whose
-    // required word (e.g. noun) wasn't filled in on the form screen.
-    setTemplateId(nextTemplateId(templateId, { person, adjective, event, noun }));
+    // required word (e.g. noun, place) wasn't filled in on the form screen.
+    setTemplateId(nextTemplateId(templateId, { person, adjective, event, noun, place }));
   };
 
   return (

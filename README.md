@@ -12,6 +12,7 @@ An [Expo Router](https://expo.github.io/router/) app built as a React Native cla
 - **Signature capture** — the Hall Pass screen includes a signature pad; once signed, it shows a preview image, a "Signed at HH:MM" timestamp, and a "Re-sign" button to clear and sign again.
 - **Clear Text** — resets all three fields and refocuses the Name input.
 - **Story templates** — a row of chips (plus "Surprise me") on the form screen lets you pick which mad-libs story gets built from your Name/Adjective/Event, and a "New story" button on the Hall Pass screen cycles to the next one without disturbing a signature you've already captured.
+- **Optional Noun and Place blanks** — some stories also use a Noun and/or a Place; those inputs only appear on the form screen when the picked story needs them.
 
 ## Setup
 
